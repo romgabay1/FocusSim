@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FocusSim — AUDIO FOCUS array planner</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%230b1017%22 stroke=%22%234fd1ff%22 stroke-width=%223%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%225%22 fill=%22%2322ff9a%22/%3E%3C/svg%3E">
+<script src="vendor/plotly.min.js"></script>
+<meta name="focussim-engine" content="browser">
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <b>FocusSim</b><span class="sub">AUDIO FOCUS array planner</span><span class="ver">v0.1</span>
+    <span id="status" class="status busy">● Starting…</span>
+    <span id="engineTag" class="engine" hidden></span>
+    <span id="rulesSummary" class="rules" title="Show the rule checks"></span>
+    <span id="scenarioName" class="scen"></span>
+  </div>
+  <div class="toolbar">
+    <div class="grp"><button id="btnSetup" class="accent" title="Room, array shape, mics, sources, beamformer, Pi units, goals">☰ Setup</button></div>
+    <div class="grp seg" id="centerMode">
+      <button data-center="3d">3D</button><button data-center="plan">Plan</button><button data-center="split">Split</button>
+    </div>
+    <div class="grp menu">
+      <button id="btnView">View ▾</button>
+      <div id="viewPop" class="menu-pop hidden">
+        <div class="row"><span class="small">3-D camera</span><button data-cam="reset">Reset</button><button data-cam="top">Top</button><button data-cam="xz">Side XZ</button><button data-cam="yz">Side YZ</button></div>
+        <label>Labels <select id="optLabels"><option value="off">Off</option><option value="short">Names</option><option value="full">Names + height</option></select></label>
+        <label>Sound paths <select id="optPaths"><option value="off">Off</option><option value="direct">Direct</option><option value="first">+ 1st reflections</option></select></label>
+        <label>Mic colour <select id="optColor"><option value="unit">By Pi unit</option><option value="index">By index</option></select></label>
+        <label>Heat range <select id="optRange"><option value="10">10 dB</option><option value="20">20 dB</option><option value="30">30 dB</option><option value="40">40 dB</option></select></label>
+        <label>3-D slices <select id="optSlices"><option value="xy">Talker height</option><option value="all">XY + XZ + YZ</option><option value="none">None</option></select></label>
+        <label class="chk"><input type="checkbox" id="optRoom"> Room outline</label>
+        <label class="chk"><input type="checkbox" id="optCamera"> Camera view</label>
+        <label class="chk"><input type="checkbox" id="optCables"> Cables</label>
+      </div>
+    </div>
+    <div class="grp">
+      <button id="btnUndo" title="Undo (⌘Z)">↶</button><button id="btnRedo" title="Redo (⇧⌘Z)">↷</button>
+    </div>
+    <div class="grp">
+      <select id="scenarioSel" title="Scenarios"></select>
+      <button id="btnSave" title="Save the current scenario in scenarios/user">Save as…</button>
+      <div class="menu">
+        <button id="btnFile" title="Import or export a scenario file">⋯</button>
+        <div id="filePop" class="menu-pop hidden">
+          <button id="btnImport">Import scenario JSON…</button>
+          <button id="btnExportJson">Export scenario JSON</button>
+          <input type="file" id="fileImport" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </div>
+    <div class="grp seg" id="toolBtns">
+      <button data-tool="coverage" title="Maps over the whole room">Coverage</button>
+      <button data-tool="sweep" title="Vary one setting and plot the results">Sweep</button>
+      <button data-tool="contrib" title="Switch each mic off in turn">Mic contribution</button>
+      <button data-tool="compare" title="Compare saved layouts">Compare</button>
+      <button data-tool="focus" title="XY / XZ / YZ slices, one frequency at a time">Slices</button>
+      <button data-tool="sheet" title="Printable installation sheet and Pi export">Install sheet</button>
+    </div>
+    <div class="grp"><button id="btnVoxel">3D Voxel</button></div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="center">
+    <div id="views" class="split">
+      <div id="view3d" class="view"></div>
+      <div id="plan" class="view">
+        <canvas id="planCanvas"></canvas>
+        <div id="planHint" class="hint" title="Drag a mic along its wall · drag the talker ◆ (also in the 3-D view, where Shift-drag sets its height), interferers ✕, Pi units or the camera · right-click a mic to switch it on/off · click to select, shift-click or shift-drag for several · double-click to move the talker there">ⓘ how to edit</div>
+        <div id="planTip" class="tip hidden"></div>
+        <div id="planLegend" class="legend"></div>
+      </div>
+    </div>
+    <div id="toolPanel" class="tool-panel hidden">
+      <div class="tool-head"><b id="toolTitle"></b><span class="spacer"></span><button id="toolClose" title="Close (Esc)">✕</button></div>
+      <div id="tab-focus" class="tab"></div>
+      <div id="tab-coverage" class="tab"></div>
+      <div id="tab-sweep" class="tab"></div>
+      <div id="tab-contrib" class="tab"></div>
+      <div id="tab-compare" class="tab"></div>
+      <div id="tab-sheet" class="tab"></div>
+    </div>
+    <aside id="setup" class="drawer">
+      <div class="drawer-head"><b>SETUP</b><span class="small">changes apply at once</span><button id="setupClose" title="Close (Esc)">✕</button></div>
+      <div id="left" class="panel"></div>
+    </aside>
+  </section>
+
+  <aside id="right" class="panel"></aside>
+</main>
+
+<div id="voxelWin" class="float hidden">
+  <div class="float-head"><b>3D Voxel</b><span id="voxStat"></span><button id="voxClose" title="Close">✕</button></div>
+  <div class="float-ctl">
+    <label>Threshold <select id="voxThr"><option value="3">−3 dB</option><option value="6">−6 dB</option><option value="10">−10 dB</option></select></label>
+    <label>Span <input id="voxSpan" type="number" value="3" step="0.5" min="0.5" max="10"> m</label>
+    <label>Res <input id="voxRes" type="number" value="25" step="2" min="9" max="61"></label>
+    <button id="voxRun">Update</button>
+  </div>
+  <div id="voxPlot"></div>
+  <div id="voxInfo" class="small"></div>
+</div>
+
+<div id="toast"></div>
+<div id="errors" hidden></div>
+<div id="printArea"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+ "version": "62c2cb28601d",
+ "files": [
+  "__init__.py",
+  "acoustics.py",
+  "beamformers.py",
+  "engine.py",
+  "jobs.py",
+  "localization.py",
+  "models.py",
+  "webapi.py"
+ ]
+}

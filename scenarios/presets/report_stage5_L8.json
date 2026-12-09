@@ -1,0 +1,187 @@
+{
+ "version": 1,
+ "name": "Report stage 5: non-uniform L of 8 in the classroom",
+ "notes": "Stage-5 simulation layout from the report (4 per wall, non-uniform): x 0.5 / 1.2 / 2.3 / 3.5 m and y 0.5 / 1.5 / 2.5 / 4.0 m, at 2.4 m. The room is assumed to be the 7 x 10 classroom.",
+ "room": {
+  "W": 7,
+  "L": 10,
+  "H": 2.5
+ },
+ "acoustics": {
+  "mode": "beta",
+  "beta": [
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7
+  ],
+  "rt60": 0.5,
+  "order": 1,
+  "late": true,
+  "temp": 20
+ },
+ "freqs": {
+  "preset": "speech",
+  "min": 300,
+  "max": 3400,
+  "count": 16,
+  "list": "",
+  "tone": 1000,
+  "weighting": "flat"
+ },
+ "bf": {
+  "kind": "das",
+  "r_model": "data",
+  "load_db": -20,
+  "noise_db": -50,
+  "ambient_db": -40
+ },
+ "talker": [
+  2.5,
+  3.0,
+  1.2
+ ],
+ "interferers": [],
+ "impair": {
+  "enabled": false,
+  "pos_sigma_cm": 1.0,
+  "gain_sigma_db": 0.5,
+  "phase_sigma_deg": 5.0,
+  "steer_sigma_cm": 0.0,
+  "temp_offset_c": 0.0,
+  "unit_offset_us": {},
+  "unit_drift_ppm": {},
+  "time_s": 0.0,
+  "seed": 1
+ },
+ "camera": {
+  "on": true,
+  "pos": [
+   3.5,
+   0.1,
+   2.2
+  ],
+  "yaw": 90,
+  "pitch": -20,
+  "hfov": 65,
+  "vfov": 40,
+  "range": [
+   0.5,
+   4.0
+  ]
+ },
+ "units": [
+  {
+   "name": "A",
+   "wall": "y0",
+   "along": 0.3,
+   "h": 2.3
+  }
+ ],
+ "gen": null,
+ "profiles": [],
+ "mics": [
+  {
+   "name": "Rx1",
+   "on": true,
+   "wall": "y0",
+   "along": 0.5,
+   "h": 2.4,
+   "off": 0.05,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 1
+  },
+  {
+   "name": "Rx2",
+   "on": true,
+   "wall": "y0",
+   "along": 1.2,
+   "h": 2.4,
+   "off": 0.05,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 2
+  },
+  {
+   "name": "Rx3",
+   "on": true,
+   "wall": "y0",
+   "along": 2.3,
+   "h": 2.4,
+   "off": 0.05,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 3
+  },
+  {
+   "name": "Rx4",
+   "on": true,
+   "wall": "y0",
+   "along": 3.5,
+   "h": 2.4,
+   "off": 0.05,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 4
+  },
+  {
+   "name": "Rx5",
+   "on": true,
+   "wall": "x0",
+   "along": 0.5,
+   "h": 2.4,
+   "off": 0.05,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 5
+  },
+  {
+   "name": "Rx6",
+   "on": true,
+   "wall": "x0",
+   "along": 1.5,
+   "h": 2.4,
+   "off": 0.05,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 6
+  },
+  {
+   "name": "Rx7",
+   "on": true,
+   "wall": "x0",
+   "along": 2.5,
+   "h": 2.4,
+   "off": 0.05,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 7
+  },
+  {
+   "name": "Rx8",
+   "on": true,
+   "wall": "x0",
+   "along": 4.0,
+   "h": 2.4,
+   "off": 0.05,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 8
+  }
+ ],
+ "goals": {
+  "iso_db": 10,
+  "w4_cm": 30
+ }
+}

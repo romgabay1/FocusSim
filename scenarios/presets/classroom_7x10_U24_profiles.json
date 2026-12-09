@@ -1,0 +1,140 @@
+{
+ "version": 1,
+ "name": "Classroom 7x10, U of 24 on 1.5 m profiles (report 4.2.2)",
+ "notes": "As written in the report today: one 1.5 m aluminium profile per wall, centred, 8 mics on each. Compare with the full-wall U.",
+ "room": {
+  "W": 7,
+  "L": 10,
+  "H": 2.5
+ },
+ "acoustics": {
+  "mode": "beta",
+  "beta": [
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7
+  ],
+  "rt60": 0.5,
+  "order": 1,
+  "late": true,
+  "temp": 20
+ },
+ "freqs": {
+  "preset": "speech",
+  "min": 300,
+  "max": 3400,
+  "count": 16,
+  "list": "",
+  "tone": 1000,
+  "weighting": "flat"
+ },
+ "bf": {
+  "kind": "das",
+  "r_model": "data",
+  "load_db": -20,
+  "noise_db": -50,
+  "ambient_db": -40
+ },
+ "talker": [
+  3.5,
+  4.0,
+  1.2
+ ],
+ "interferers": [
+  {
+   "pos": [
+    4.5,
+    4.0,
+    1.2
+   ],
+   "level_db": 0,
+   "on": true
+  }
+ ],
+ "impair": {
+  "enabled": false,
+  "pos_sigma_cm": 1.0,
+  "gain_sigma_db": 0.5,
+  "phase_sigma_deg": 5.0,
+  "steer_sigma_cm": 0.0,
+  "temp_offset_c": 0.0,
+  "unit_offset_us": {},
+  "unit_drift_ppm": {},
+  "time_s": 0.0,
+  "seed": 1
+ },
+ "camera": {
+  "on": true,
+  "pos": [
+   2.6,
+   0.1,
+   2.2
+  ],
+  "yaw": 90,
+  "pitch": -20,
+  "hfov": 65,
+  "vfov": 40,
+  "range": [
+   0.5,
+   4.0
+  ]
+ },
+ "units": [
+  {
+   "name": "A",
+   "wall": "x0",
+   "along": 5.0,
+   "h": 2.3
+  },
+  {
+   "name": "B",
+   "wall": "y0",
+   "along": 3.5,
+   "h": 2.3
+  },
+  {
+   "name": "C",
+   "wall": "x1",
+   "along": 5.0,
+   "h": 2.3
+  }
+ ],
+ "gen": {
+  "shape": "U",
+  "wall": "y0",
+  "corner": "AD",
+  "open": "y1",
+  "n": 24,
+  "perWall": "8,8,8",
+  "spacing": "uniform",
+  "clear": 0.05,
+  "off": 0.05,
+  "profile": 1.5,
+  "heightMode": "single",
+  "h1": 2.4,
+  "h2": 1.9,
+  "perWallH": {
+   "x0": 2.4,
+   "x1": 2.4,
+   "y0": 2.4,
+   "y1": 2.4
+  },
+  "seed": 1,
+  "ceilArm": 1.5,
+  "ceilAt": [
+   3.5,
+   5.0
+  ],
+  "vertN": 3,
+  "vertStep": 0.4
+ },
+ "profiles": [],
+ "mics": [],
+ "goals": {
+  "iso_db": 10,
+  "w4_cm": 30
+ }
+}

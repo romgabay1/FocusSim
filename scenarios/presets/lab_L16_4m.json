@@ -1,0 +1,124 @@
+{
+ "version": 1,
+ "name": "Lab 6x8, L of 16 on 4 m arms (2 Pi units)",
+ "notes": "An L on two adjacent walls, 8 per arm, bunched toward the corner, one Pi unit per arm. For a room where only two walls are free.",
+ "room": {
+  "W": 6,
+  "L": 8,
+  "H": 2.7
+ },
+ "acoustics": {
+  "mode": "beta",
+  "beta": [
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7
+  ],
+  "rt60": 0.5,
+  "order": 1,
+  "late": true,
+  "temp": 20
+ },
+ "freqs": {
+  "preset": "speech",
+  "min": 300,
+  "max": 3400,
+  "count": 16,
+  "list": "",
+  "tone": 1000,
+  "weighting": "flat"
+ },
+ "bf": {
+  "kind": "das",
+  "r_model": "data",
+  "load_db": -20,
+  "noise_db": -50,
+  "ambient_db": -40
+ },
+ "talker": [
+  3.0,
+  3.5,
+  1.2
+ ],
+ "interferers": [],
+ "impair": {
+  "enabled": false,
+  "pos_sigma_cm": 1.0,
+  "gain_sigma_db": 0.5,
+  "phase_sigma_deg": 5.0,
+  "steer_sigma_cm": 0.0,
+  "temp_offset_c": 0.0,
+  "unit_offset_us": {},
+  "unit_drift_ppm": {},
+  "time_s": 0.0,
+  "seed": 1
+ },
+ "camera": {
+  "on": true,
+  "pos": [
+   3.0,
+   0.1,
+   2.3
+  ],
+  "yaw": 90,
+  "pitch": -20,
+  "hfov": 65,
+  "vfov": 40,
+  "range": [
+   0.5,
+   4.0
+  ]
+ },
+ "units": [
+  {
+   "name": "A",
+   "wall": "y0",
+   "along": 2.0,
+   "h": 2.4
+  },
+  {
+   "name": "B",
+   "wall": "x0",
+   "along": 2.0,
+   "h": 2.4
+  }
+ ],
+ "gen": {
+  "shape": "L",
+  "wall": "y0",
+  "corner": "AD",
+  "open": "y1",
+  "n": 16,
+  "perWall": "8,8",
+  "spacing": "log",
+  "clear": 0.1,
+  "off": 0.05,
+  "profile": 4.0,
+  "heightMode": "single",
+  "h1": 2.5,
+  "h2": 1.9,
+  "perWallH": {
+   "x0": 2.4,
+   "x1": 2.4,
+   "y0": 2.4,
+   "y1": 2.4
+  },
+  "seed": 1,
+  "ceilArm": 1.5,
+  "ceilAt": [
+   3,
+   4
+  ],
+  "vertN": 3,
+  "vertStep": 0.4
+ },
+ "profiles": [],
+ "mics": [],
+ "goals": {
+  "iso_db": 10,
+  "w4_cm": 30
+ }
+}

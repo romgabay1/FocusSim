@@ -1,0 +1,187 @@
+{
+ "version": 1,
+ "name": "MATLAB reference: uniform L of 8 (beamforming_L_array_ISM.m)",
+ "notes": "The team's MATLAB scene: 3 x 6 x 2.5 room, 8 mics every 37.5 cm on two ceiling edges, source at (2.5, 4, 1.7), 15 frequencies 300-3400 Hz, reflection 0.7. Its 3-D peak is (2.49, 3.97, 1.74).",
+ "room": {
+  "W": 3,
+  "L": 6,
+  "H": 2.5
+ },
+ "acoustics": {
+  "mode": "beta",
+  "beta": [
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7
+  ],
+  "rt60": 0.5,
+  "order": 1,
+  "late": true,
+  "temp": 20
+ },
+ "freqs": {
+  "preset": "speech",
+  "min": 300,
+  "max": 3400,
+  "count": 15,
+  "list": "",
+  "tone": 1000,
+  "weighting": "flat"
+ },
+ "bf": {
+  "kind": "das_phase",
+  "r_model": "data",
+  "load_db": -20,
+  "noise_db": -50,
+  "ambient_db": -40
+ },
+ "talker": [
+  2.5,
+  4.0,
+  1.7
+ ],
+ "interferers": [],
+ "impair": {
+  "enabled": false,
+  "pos_sigma_cm": 1.0,
+  "gain_sigma_db": 0.5,
+  "phase_sigma_deg": 5.0,
+  "steer_sigma_cm": 0.0,
+  "temp_offset_c": 0.0,
+  "unit_offset_us": {},
+  "unit_drift_ppm": {},
+  "time_s": 0.0,
+  "seed": 1
+ },
+ "camera": {
+  "on": false,
+  "pos": [
+   1.5,
+   0.1,
+   2.2
+  ],
+  "yaw": 90,
+  "pitch": -20,
+  "hfov": 65,
+  "vfov": 40,
+  "range": [
+   0.5,
+   4.0
+  ]
+ },
+ "units": [
+  {
+   "name": "A",
+   "wall": "y0",
+   "along": 0.8,
+   "h": 2.2
+  }
+ ],
+ "gen": null,
+ "profiles": [],
+ "mics": [
+  {
+   "name": "X1",
+   "on": true,
+   "wall": "y0",
+   "along": 0.375,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 1
+  },
+  {
+   "name": "X2",
+   "on": true,
+   "wall": "y0",
+   "along": 0.75,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 2
+  },
+  {
+   "name": "X3",
+   "on": true,
+   "wall": "y0",
+   "along": 1.125,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 3
+  },
+  {
+   "name": "X4",
+   "on": true,
+   "wall": "y0",
+   "along": 1.5,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 4
+  },
+  {
+   "name": "Y1",
+   "on": true,
+   "wall": "x0",
+   "along": 0.375,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 5
+  },
+  {
+   "name": "Y2",
+   "on": true,
+   "wall": "x0",
+   "along": 0.75,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 6
+  },
+  {
+   "name": "Y3",
+   "on": true,
+   "wall": "x0",
+   "along": 1.125,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 7
+  },
+  {
+   "name": "Y4",
+   "on": true,
+   "wall": "x0",
+   "along": 1.5,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 8
+  }
+ ],
+ "goals": {
+  "iso_db": 10,
+  "w4_cm": 30
+ }
+}

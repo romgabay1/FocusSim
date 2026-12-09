@@ -1,0 +1,44 @@
+[
+ {
+  "kind": "preset",
+  "file": "classroom_7x10_U24",
+  "name": "Classroom 7x10, U of 24: 8 per wall on 6 m (2 x 3 m profiles)",
+  "notes": "The report's target: 24 mics on three walls, 8 per wall = 8 per Pi unit, all at 2.4 m, on two 3 m profiles per wall (centred). The Pi unit sits in the middle of its wall so every 3 m cable reaches. Wall C (far end) is open. Talker seated at 1.2 m, one competing talker 1 m away."
+ },
+ {
+  "kind": "preset",
+  "file": "classroom_7x10_U24_profiles",
+  "name": "Classroom 7x10, U of 24 on 1.5 m profiles (report 4.2.2)",
+  "notes": "As written in the report today: one 1.5 m aluminium profile per wall, centred, 8 mics on each. Compare with the full-wall U."
+ },
+ {
+  "kind": "preset",
+  "file": "classroom_7x10_U24_two_heights",
+  "name": "Classroom 7x10, U of 24 on two heights (2.4 / 1.9 m)",
+  "notes": "Same U, every other mic lowered to 1.9 m to shorten the vertical 'pillar' (dZ) of the focus."
+ },
+ {
+  "kind": "preset",
+  "file": "lab_L16_4m",
+  "name": "Lab 6x8, L of 16 on 4 m arms (2 Pi units)",
+  "notes": "An L on two adjacent walls, 8 per arm, bunched toward the corner, one Pi unit per arm. For a room where only two walls are free."
+ },
+ {
+  "kind": "preset",
+  "file": "matlab_reference_L8",
+  "name": "MATLAB reference: uniform L of 8 (beamforming_L_array_ISM.m)",
+  "notes": "The team's MATLAB scene: 3 x 6 x 2.5 room, 8 mics every 37.5 cm on two ceiling edges, source at (2.5, 4, 1.7), 15 frequencies 300-3400 Hz, reflection 0.7. Its 3-D peak is (2.49, 3.97, 1.74)."
+ },
+ {
+  "kind": "preset",
+  "file": "pi_compromise_L8",
+  "name": "Pi: compromise L, 8 mics (decided 23/11)",
+  "notes": "The 8-mic layout on the Pi today: corner + x arm 50/105/125/150 cm + y arm 30/100/150 cm, at the ceiling (2.5 m), test room 3 x 6 x 2.5. Positions from config/proposed_L_flat_1p5m.json; replace with tape-measured values."
+ },
+ {
+  "kind": "preset",
+  "file": "report_stage5_L8",
+  "name": "Report stage 5: non-uniform L of 8 in the classroom",
+  "notes": "Stage-5 simulation layout from the report (4 per wall, non-uniform): x 0.5 / 1.2 / 2.3 / 3.5 m and y 0.5 / 1.5 / 2.5 / 4.0 m, at 2.4 m. The room is assumed to be the 7 x 10 classroom."
+ }
+]

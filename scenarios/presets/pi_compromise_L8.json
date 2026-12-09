@@ -1,0 +1,187 @@
+{
+ "version": 1,
+ "name": "Pi: compromise L, 8 mics (decided 23/11)",
+ "notes": "The 8-mic layout on the Pi today: corner + x arm 50/105/125/150 cm + y arm 30/100/150 cm, at the ceiling (2.5 m), test room 3 x 6 x 2.5. Positions from config/proposed_L_flat_1p5m.json; replace with tape-measured values.",
+ "room": {
+  "W": 3,
+  "L": 6,
+  "H": 2.5
+ },
+ "acoustics": {
+  "mode": "beta",
+  "beta": [
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7,
+   0.7
+  ],
+  "rt60": 0.5,
+  "order": 1,
+  "late": true,
+  "temp": 20
+ },
+ "freqs": {
+  "preset": "tone1k",
+  "min": 300,
+  "max": 3400,
+  "count": 16,
+  "list": "",
+  "tone": 1000,
+  "weighting": "flat"
+ },
+ "bf": {
+  "kind": "das_phase",
+  "r_model": "data",
+  "load_db": -20,
+  "noise_db": -50,
+  "ambient_db": -40
+ },
+ "talker": [
+  1.5,
+  3.0,
+  1.7
+ ],
+ "interferers": [],
+ "impair": {
+  "enabled": false,
+  "pos_sigma_cm": 1.0,
+  "gain_sigma_db": 0.5,
+  "phase_sigma_deg": 5.0,
+  "steer_sigma_cm": 0.0,
+  "temp_offset_c": 0.0,
+  "unit_offset_us": {},
+  "unit_drift_ppm": {},
+  "time_s": 0.0,
+  "seed": 1
+ },
+ "camera": {
+  "on": true,
+  "pos": [
+   1.5,
+   0.1,
+   2.2
+  ],
+  "yaw": 90,
+  "pitch": -20,
+  "hfov": 65,
+  "vfov": 40,
+  "range": [
+   0.5,
+   4.0
+  ]
+ },
+ "units": [
+  {
+   "name": "A",
+   "wall": "y0",
+   "along": 0.8,
+   "h": 2.2
+  }
+ ],
+ "gen": null,
+ "profiles": [],
+ "mics": [
+  {
+   "name": "Rx1",
+   "on": true,
+   "wall": "y0",
+   "along": 0.0,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 1
+  },
+  {
+   "name": "Rx2",
+   "on": true,
+   "wall": "y0",
+   "along": 0.5,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 2
+  },
+  {
+   "name": "Rx3",
+   "on": true,
+   "wall": "y0",
+   "along": 1.05,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 3
+  },
+  {
+   "name": "Rx4",
+   "on": true,
+   "wall": "y0",
+   "along": 1.25,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 4
+  },
+  {
+   "name": "Rx5",
+   "on": true,
+   "wall": "y0",
+   "along": 1.5,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 5
+  },
+  {
+   "name": "Rx6",
+   "on": true,
+   "wall": "x0",
+   "along": 0.3,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 6
+  },
+  {
+   "name": "Rx7",
+   "on": true,
+   "wall": "x0",
+   "along": 1.0,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 7
+  },
+  {
+   "name": "Rx8",
+   "on": true,
+   "wall": "x0",
+   "along": 1.5,
+   "h": 2.5,
+   "off": 0.0,
+   "x": 0,
+   "y": 0,
+   "unit": "A",
+   "input": 8
+  }
+ ],
+ "goals": {
+  "iso_db": 10,
+  "w4_cm": 30
+ }
+}
