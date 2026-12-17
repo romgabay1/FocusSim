@@ -161,8 +161,7 @@ export function runJob(kind, req, onProgress) {
 }
 
 // ------------------------------------------------------------------ scenarios
-// Presets are files of the site. Scenarios saved in this browser by an earlier version
-// ("Save as…") still list and load; saving is now to a file (simfile.js).
+// Presets are files of the site; saving is in simfile.js / library.js.
 const USER_KEY = "focussim.userScenarios";
 const readUser = () => { try { return JSON.parse(localStorage.getItem(USER_KEY)) || {}; } catch { return {}; } };
 
@@ -172,11 +171,8 @@ async function getJSON(url) {
   return r.json();
 }
 
-export async function scenarios() {
-  const presets = await getJSON("scenarios/presets/index.json");
-  const user = Object.entries(readUser()).map(([file, d]) => ({ kind: "user", file, name: d.name || file, notes: d.notes || "" }));
-  return presets.concat(user.sort((a, b) => a.name.localeCompare(b.name)));
-}
+// (Scenarios kept by the old "Save as…" moved into My simulations: library.js.)
+export const scenarios = () => getJSON("scenarios/presets/index.json");
 
 export async function scenario(kind, file) {
   if (kind === "preset") return getJSON(`scenarios/presets/${encodeURIComponent(file)}.json`);

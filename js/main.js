@@ -9,9 +9,10 @@ import { draw3d, setCamera, resize3d, initTalkerDrag3d } from "./scene3d.js";
 import { initVoxel, voxelChanged } from "./voxel.js";
 import { initTabs, renderFocusTab, renderCoverage } from "./tabs.js";
 import { initSheet, renderSheet } from "./sheet.js";
-import { saveToFile, openFile, markClean, isDirty } from "./simfile.js";
+import { saveToFile, openFile, markClean, isDirty, saveToBrowser, openFromBrowser, downloadSaved, listSaved, deleteSaved, savedWhen } from "./simfile.js";
 
 const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const DEFAULT_PRESET = "classroom_7x10_U24";
 
 // ------------------------------------------------------------- errors / toast
@@ -188,19 +189,42 @@ function syncName() {
   $("#unsaved").hidden = !isDirty();
 }
 
-function saveSim() {
-  const name = prompt("Name for this simulation (it is saved as a file on this computer):", store.state.name);
-  if (name == null) return;
+// Opening something else over changes that were never saved: ask first.
+function okToReplace(what) {
+  return !isDirty() || confirm(`“${store.state.name}” has changes that are not saved. Open “${what}” anyway?\n(Cancel, then Save, to keep them.)`);
+}
+
+function askName() {
+  const name = prompt("Name for this simulation:", store.state.name);
+  if (name == null) return false;
   const clean = name.trim() || store.state.name;
   if (clean !== store.state.name) store.mutate((s) => { s.name = clean; }, "rename");
+  return true;
+}
+const withResults = (r) => `setup${r.length ? " + " + r.join(", ") : ""}`;
+
+async function saveSim() {
+  closeMenus();
+  if (!askName()) return;
+  try {
+    const r = await saveToBrowser();
+    syncName();
+    showToast(`${r.replaced ? "Updated" : "Saved"} “${r.name}” in this browser (${withResults(r.results)}). It is under My simulations.`, true, 6000);
+  } catch (e) { showToast(`Could not save here: ${e.message} Use My simulations › Save as a file.`); }
+}
+
+function saveFile() {
+  closeMenus();
+  if (!askName()) return;
   try {
     const r = saveToFile();
     syncName();
-    showToast(`Downloaded “${r.name}” (setup${r.results.length ? " + " + r.results.join(", ") : ""}). To use it again, here or on a partner's computer: Open… and pick that file.`, true, 9000);
-  } catch (e) { showToast("Could not save: " + e.message); }
+    showToast(`Downloaded “${r.name}” (${withResults(r.results)}). To use it again, here or on a partner's computer: My simulations › Open a file…`, true, 9000);
+  } catch (e) { showToast("Could not save the file: " + e.message); }
 }
 
 async function openSim(f) {
+  if (!okToReplace(f.name)) return;
   try {
     const msg = await openFile(f);
     hist.back = [];
@@ -209,11 +233,44 @@ async function openSim(f) {
   } catch (e) { showToast(`Could not open “${f.name}”: ${e.message}`); }
 }
 
+async function renderMine() {
+  const box = $("#mineList");
+  let rows;
+  try { rows = await listSaved(); } catch (e) { box.innerHTML = `<div class="mine-empty">${esc(e.message)}</div>`; return; }
+  if (!rows.length) { box.innerHTML = '<div class="mine-empty">Nothing saved yet: press Save.</div>'; return; }
+  box.innerHTML = rows.map((r) => {
+    const info = r.info || {};
+    const line = [r.saved_at ? savedWhen(r.saved_at) : "saved earlier", ...(info.mics ? [`${info.mics} mics`] : []), ...(info.results || [])].join(" · ");
+    return `<div class="mine-row${r.name === store.state.name ? " current" : ""}" data-name="${esc(r.name)}" title="Open “${esc(r.name)}”">
+      <div class="what"><b>${esc(r.name)}</b><span>${esc(line)}</span></div>
+      <button data-a="file" title="Download as a file (to send or keep)">⬇</button><button data-a="del" title="Delete from this browser">✕</button></div>`;
+  }).join("");
+}
+
 function initFiles() {
   $("#btnSave").onclick = saveSim;
   $("#unsaved").onclick = saveSim;
-  $("#btnOpen").onclick = () => $("#fileOpen").click();
+  $("#btnSaveFile").onclick = saveFile;
+  $("#btnOpenFile").onclick = () => { closeMenus(); $("#fileOpen").click(); };
   $("#fileOpen").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) openSim(f); };
+  $("#btnMine").addEventListener("click", () => { if (!$("#minePop").classList.contains("hidden")) renderMine(); });
+  $("#mineList").addEventListener("click", async (e) => {
+    const row = e.target.closest(".mine-row"); if (!row) return;
+    const name = row.dataset.name, act = e.target.closest("button")?.dataset.a;
+    try {
+      if (act === "del") {
+        if (!confirm(`Delete “${name}” from this browser?`)) return;
+        await deleteSaved(name); renderMine(); showToast(`Deleted “${name}”.`, true);
+      } else if (act === "file") {
+        showToast(`Downloaded “${await downloadSaved(name)}”.`, true, 5000);
+      } else {
+        if (!okToReplace(name)) return;
+        closeMenus();
+        const msg = await openFromBrowser(name);
+        hist.back = []; syncName(); showToast(msg, true, 6000);
+      }
+    } catch (err) { showToast(err.message); }
+  });
   // drop a file anywhere on the page to open it
   const hasFiles = (e) => [...((e.dataTransfer && e.dataTransfer.types) || [])].includes("Files");
   window.addEventListener("dragover", (e) => { if (!hasFiles(e)) return; e.preventDefault(); document.body.classList.add("dropping"); });
@@ -238,7 +295,7 @@ function initToolbar() {
   $("#optCables").onchange = (e) => store.setView({ showCables: e.target.checked });
   $("#optRange").onchange = (e) => store.setView({ dbRange: +e.target.value }, "view:range");
   $("#optSlices").onchange = (e) => store.setView({ slices3d: e.target.value }, "view:3d");
-  for (const [btn, pop] of [["#btnView", "#viewPop"]]) {
+  for (const [btn, pop] of [["#btnView", "#viewPop"], ["#btnMine", "#minePop"]]) {
     $(btn).onclick = (e) => { e.stopPropagation(); const p = $(pop); closeMenus(p); p.classList.toggle("hidden"); };
     $(pop).addEventListener("click", (e) => e.stopPropagation());
   }
@@ -253,14 +310,17 @@ function initToolbar() {
   $("#btnRedo").onclick = () => store.redo();
   $("#scenarioSel").onchange = async (e) => {
     const v = e.target.value; if (!v) return;
+    const label = e.target.selectedOptions[0]?.textContent || "this scenario";
+    e.target.value = "";
+    if (!okToReplace(label)) return;
     const [kind, file] = v.split("/");
     try { await loadScenario(kind, file); } catch (err) { showToast(err.message); }
-    e.target.value = "";
   };
   $("#rulesSummary").onclick = () => document.getElementById("cardRules").scrollIntoView({ behavior: "smooth" });
   window.addEventListener("keydown", (e) => {
     const typing = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName);
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); e.shiftKey ? store.redo() : store.undo(); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); saveSim(); }
     if (e.key === "Escape") {
       if (document.querySelector(".menu-pop:not(.hidden)")) closeMenus();
       else if (store.view.tool) store.setView({ tool: null }, "view:tool");

@@ -43,8 +43,16 @@
     </div>
     <div class="grp">
       <select id="scenarioSel" title="Ready-made scenarios"></select>
-      <button id="btnOpen" title="Open a saved simulation file from this computer (or drop the file on the page)">Open…</button>
-      <button id="btnSave" title="Save this simulation (setup + results) as a file on this computer">Save</button>
+      <button id="btnSave" title="Save this simulation (setup + results) in this website, on this computer">Save</button>
+      <div class="menu">
+        <button id="btnMine" title="Your saved simulations, and files to share">My simulations ▾</button>
+        <div id="minePop" class="menu-pop hidden mine">
+          <div class="mine-head">Saved in this browser</div>
+          <div id="mineList"></div>
+          <div class="mine-foot"><button id="btnOpenFile">Open a file…</button><button id="btnSaveFile">Save as a file…</button></div>
+          <div class="small mine-note">Saves here stay in this browser on this computer; clearing the browser's data removes them. Use files to send a simulation to a partner or keep a backup (you can also drop a file on the page).</div>
+        </div>
+      </div>
       <input type="file" id="fileOpen" accept=".json,application/json" hidden>
     </div>
     <div class="grp seg" id="toolBtns">
