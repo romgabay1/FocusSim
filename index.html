@@ -17,6 +17,7 @@
     <span id="engineTag" class="engine" hidden></span>
     <span id="rulesSummary" class="rules" title="Show the rule checks"></span>
     <span id="scenarioName" class="scen"></span>
+    <span id="unsaved" class="unsaved" hidden title="Changed since the last Save or Open. Click to save it as a file.">● not saved</span>
   </div>
   <div class="toolbar">
     <div class="grp"><button id="btnSetup" class="accent" title="Room, array shape, mics, sources, beamformer, Pi units, goals">☰ Setup</button></div>
@@ -41,16 +42,10 @@
       <button id="btnUndo" title="Undo (⌘Z)">↶</button><button id="btnRedo" title="Redo (⇧⌘Z)">↷</button>
     </div>
     <div class="grp">
-      <select id="scenarioSel" title="Scenarios"></select>
-      <button id="btnSave" title="Save the current scenario in scenarios/user">Save as…</button>
-      <div class="menu">
-        <button id="btnFile" title="Import or export a scenario file">⋯</button>
-        <div id="filePop" class="menu-pop hidden">
-          <button id="btnImport">Import scenario JSON…</button>
-          <button id="btnExportJson">Export scenario JSON</button>
-          <input type="file" id="fileImport" accept=".json,application/json" hidden>
-        </div>
-      </div>
+      <select id="scenarioSel" title="Ready-made scenarios"></select>
+      <button id="btnOpen" title="Open a saved simulation file from this computer (or drop the file on the page)">Open…</button>
+      <button id="btnSave" title="Save this simulation (setup + results) as a file on this computer">Save</button>
+      <input type="file" id="fileOpen" accept=".json,application/json" hidden>
     </div>
     <div class="grp seg" id="toolBtns">
       <button data-tool="coverage" title="Maps over the whole room">Coverage</button>

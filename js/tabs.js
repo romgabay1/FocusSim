@@ -379,6 +379,38 @@ function renderCompare() {
     <div class="small" style="margin-top:6px">${cmp.region ? "Medians over talker positions on a 1 m grid." : "At each layout's talker position."}</div>`;
 }
 
+// ======================================================= results in a saved file
+// simfile.js writes these into a saved simulation and puts them back on Open.
+export function getResults() {
+  const out = {};
+  if (cov) out.coverage = cov;
+  if (sweep) out.sweep = sweep;
+  if (contrib) out.contribution = contrib;
+  if (cmp) out.compare = { res: cmp, slots };
+  return out;
+}
+
+export function setResults(r = {}) {
+  for (const p of Object.keys(jobs)) if (jobs[p]) jobs[p].cancel();   // a run still going belongs to the old simulation
+  const ok = (o, ...keys) => (o && keys.every((k) => o[k] != null) ? o : null);
+  cov = ok(r.coverage, "res", "scene");
+  sweep = ok(r.sweep, "key", "values", "res");
+  if (sweep && !SWEEPS[sweep.key]) sweep = null;                     // made by a version with other sweeps
+  contrib = ok(r.contribution, "res", "idx");
+  cmp = r.compare && r.compare.res ? r.compare.res : null;
+  if (r.compare && r.compare.slots) {
+    slots = r.compare.slots;
+    try { localStorage.setItem(SLOTS_KEY, JSON.stringify(slots)); } catch { /* storage off */ }
+    renderSlots();
+  }
+  const clear = (plot, ...boxes) => { Plotly.purge(plot); boxes.forEach((b) => { $(`#${b}`).innerHTML = ""; }); };
+  if (cov) renderCoverage(); else { clear("covPlot"); $("#covStale").textContent = ""; renderCoverage(); }
+  if (sweep) renderSweep(); else clear("swPlot", "swTable");
+  if (contrib) renderContrib(); else { clear("ctPlot", "ctTable"); $("#ctSelect").disabled = true; }
+  if (cmp) renderCompare(); else clear("cmpPlot", "cmpTable");
+  for (const p of ["cov", "sw", "ct", "cmp"]) { $(`#${p}Msg`).textContent = ""; $(`#${p}Bar`).style.width = "0"; }
+}
+
 export function renderTabsAfterChange() {
   if (store.view.tool === "coverage") renderCoverage();
 }

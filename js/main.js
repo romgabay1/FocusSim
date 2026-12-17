@@ -8,17 +8,18 @@ import { initPlan, drawPlan } from "./planview.js";
 import { draw3d, setCamera, resize3d, initTalkerDrag3d } from "./scene3d.js";
 import { initVoxel, voxelChanged } from "./voxel.js";
 import { initTabs, renderFocusTab, renderCoverage } from "./tabs.js";
-import { initSheet, renderSheet, download } from "./sheet.js";
+import { initSheet, renderSheet } from "./sheet.js";
+import { saveToFile, openFile, markClean, isDirty } from "./simfile.js";
 
 const $ = (s) => document.querySelector(s);
 const DEFAULT_PRESET = "classroom_7x10_U24";
 
 // ------------------------------------------------------------- errors / toast
 let toastTimer = null;
-function showToast(msg, info = false) {
+function showToast(msg, info = false, ms = null) {
   const t = $("#toast");
   t.textContent = msg; t.className = info ? "info" : ""; t.style.display = "block";
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = "none"; }, info ? 2500 : 6000);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = "none"; }, ms ?? (info ? 2500 : 6000));
 }
 function reportError(msg) {
   const el = $("#errors"); el.hidden = false; el.textContent += msg + "\n";
@@ -123,7 +124,7 @@ function onChange(reason) {
   voxelChanged();
   renderSheet();
   if (store.view.tool === "coverage") renderCoverage();
-  $("#scenarioName").textContent = store.state.name;
+  syncName();
   $("#btnUndo").disabled = !store.undoStack.length;
   $("#btnRedo").disabled = !store.redoStack.length;
 }
@@ -168,7 +169,7 @@ async function refreshScenarios(selected) {
     const list = await api.scenarios();
     sel.innerHTML = `<option value="">— Load a scenario —</option>` +
       `<optgroup label="Presets">${list.filter((x) => x.kind === "preset").map((x) => `<option value="preset/${x.file}">${x.name}</option>`).join("")}</optgroup>` +
-      `<optgroup label="Saved">${list.filter((x) => x.kind === "user").map((x) => `<option value="user/${x.file}">${x.name}</option>`).join("") || '<option disabled>(none yet)</option>'}</optgroup>`;
+      (list.some((x) => x.kind === "user") ? `<optgroup label="Saved earlier">${list.filter((x) => x.kind === "user").map((x) => `<option value="user/${x.file}">${x.name}</option>`).join("")}</optgroup>` : "");
     sel.value = selected || "";
   } catch (e) { showToast("Could not list scenarios: " + e.message); }
 }
@@ -177,7 +178,53 @@ async function loadScenario(kind, file) {
   const d = await api.scenario(kind, file);
   store.load(d, "load");
   hist.back = [];
+  markClean(); syncName();
   showToast(`Loaded “${d.name}”.`, true);
+}
+
+// ------------------------------------------------------------- save / open files
+function syncName() {
+  $("#scenarioName").textContent = store.state.name;
+  $("#unsaved").hidden = !isDirty();
+}
+
+function saveSim() {
+  const name = prompt("Name for this simulation (it is saved as a file on this computer):", store.state.name);
+  if (name == null) return;
+  const clean = name.trim() || store.state.name;
+  if (clean !== store.state.name) store.mutate((s) => { s.name = clean; }, "rename");
+  try {
+    const r = saveToFile();
+    syncName();
+    showToast(`Downloaded “${r.name}” (setup${r.results.length ? " + " + r.results.join(", ") : ""}). To use it again, here or on a partner's computer: Open… and pick that file.`, true, 9000);
+  } catch (e) { showToast("Could not save: " + e.message); }
+}
+
+async function openSim(f) {
+  try {
+    const msg = await openFile(f);
+    hist.back = [];
+    syncName();
+    showToast(msg, true, 7000);
+  } catch (e) { showToast(`Could not open “${f.name}”: ${e.message}`); }
+}
+
+function initFiles() {
+  $("#btnSave").onclick = saveSim;
+  $("#unsaved").onclick = saveSim;
+  $("#btnOpen").onclick = () => $("#fileOpen").click();
+  $("#fileOpen").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) openSim(f); };
+  // drop a file anywhere on the page to open it
+  const hasFiles = (e) => [...((e.dataTransfer && e.dataTransfer.types) || [])].includes("Files");
+  window.addEventListener("dragover", (e) => { if (!hasFiles(e)) return; e.preventDefault(); document.body.classList.add("dropping"); });
+  window.addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("dropping"); });
+  window.addEventListener("drop", (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    document.body.classList.remove("dropping");
+    const f = e.dataTransfer.files[0];
+    if (f) openSim(f);
+  });
 }
 
 function initToolbar() {
@@ -191,7 +238,7 @@ function initToolbar() {
   $("#optCables").onchange = (e) => store.setView({ showCables: e.target.checked });
   $("#optRange").onchange = (e) => store.setView({ dbRange: +e.target.value }, "view:range");
   $("#optSlices").onchange = (e) => store.setView({ slices3d: e.target.value }, "view:3d");
-  for (const [btn, pop] of [["#btnView", "#viewPop"], ["#btnFile", "#filePop"]]) {
+  for (const [btn, pop] of [["#btnView", "#viewPop"]]) {
     $(btn).onclick = (e) => { e.stopPropagation(); const p = $(pop); closeMenus(p); p.classList.toggle("hidden"); };
     $(pop).addEventListener("click", (e) => e.stopPropagation());
   }
@@ -210,20 +257,6 @@ function initToolbar() {
     try { await loadScenario(kind, file); } catch (err) { showToast(err.message); }
     e.target.value = "";
   };
-  $("#btnSave").onclick = async () => {
-    const name = prompt("Save the scenario as:", store.state.name);
-    if (!name) return;
-    store.mutate((s) => { s.name = name; }, "rename");
-    try { const r = await api.saveScenario(name, store.state); showToast(r.note || `Saved to scenarios/user/${r.saved}.json`, true); refreshScenarios(); } catch (e) { showToast(e.message); }
-  };
-  $("#btnImport").onclick = () => { closeMenus(); $("#fileImport").click(); };
-  $("#fileImport").onchange = async (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    try { const d = JSON.parse(await f.text()); if (!d.room) throw new Error("Not a FocusSim scenario."); store.load(d, "load"); showToast(`Imported “${d.name || f.name}”.`, true); }
-    catch (err) { showToast("Import failed: " + err.message); }
-    e.target.value = "";
-  };
-  $("#btnExportJson").onclick = () => closeMenus() || download(`${(store.state.name || "scenario").replace(/[^A-Za-z0-9_-]+/g, "_")}.json`, JSON.stringify(store.state, null, 1), "application/json");
   $("#rulesSummary").onclick = () => document.getElementById("cardRules").scrollIntoView({ behavior: "smooth" });
   window.addEventListener("keydown", (e) => {
     const typing = ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement?.tagName);
@@ -247,6 +280,7 @@ async function start() {
     setStatus("busy", "Loading the engine in this browser…");
   }
   initToolbar();
+  initFiles();
   initLeft();
   initRight(keepCurrent);
   initPlan(); initTalkerDrag3d();
@@ -263,8 +297,9 @@ async function start() {
       store.state = normalize(s);
     }
     store.save();
+    markClean();                     // a fresh preset: nothing unsaved yet
   }
-  $("#scenarioName").textContent = store.state.name;
+  syncName();
   refreshScenarios();
   showTool();
   syncSetup();

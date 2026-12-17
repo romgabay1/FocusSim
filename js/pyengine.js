@@ -161,7 +161,8 @@ export function runJob(kind, req, onProgress) {
 }
 
 // ------------------------------------------------------------------ scenarios
-// Presets are files of the site; "Save as…" keeps scenarios in this browser.
+// Presets are files of the site. Scenarios saved in this browser by an earlier version
+// ("Save as…") still list and load; saving is now to a file (simfile.js).
 const USER_KEY = "focussim.userScenarios";
 const readUser = () => { try { return JSON.parse(localStorage.getItem(USER_KEY)) || {}; } catch { return {}; } };
 
@@ -182,13 +183,4 @@ export async function scenario(kind, file) {
   const d = readUser()[file];
   if (!d) throw new Error("No such scenario.");
   return d;
-}
-
-export async function saveScenario(name, body) {
-  const file = String(name).replace(/[^A-Za-z0-9_.\- ]+/g, "_").trim().slice(0, 80);
-  if (!file) throw new Error("Give the scenario a name.");
-  const all = readUser();
-  all[file] = body;
-  localStorage.setItem(USER_KEY, JSON.stringify(all));
-  return { saved: file, note: `Saved “${file}” in this browser. To share it, use ⋯ › Export JSON.` };
 }

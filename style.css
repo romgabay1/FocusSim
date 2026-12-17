@@ -194,3 +194,9 @@ table.data td:first-child, table.data th:first-child { text-align: left; }
   .sheet .wall { page-break-inside: avoid; }
   @page { size: A4; margin: 12mm; }
 }
+
+.unsaved { font-size: 11px; color: var(--warn); cursor: pointer; }
+.unsaved:hover { text-decoration: underline; }
+body.dropping::after { content: "Drop the FocusSim file to open it"; position: fixed; inset: 10px; z-index: 9999; pointer-events: none;
+  display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff;
+  border: 2px dashed var(--accent); border-radius: 12px; background: #0b1017d9; }

@@ -52,7 +52,6 @@ export const api = {
   voxels: (req, signal) => (kind === "browser" ? B().voxels(req, signal) : call("POST", "/api/voxels", req, signal)),
   scenarios: () => (kind === "browser" ? B().scenarios() : call("GET", "/api/scenarios")),
   scenario: (k, file) => (kind === "browser" ? B().scenario(k, file) : call("GET", `/api/scenarios/${k}/${encodeURIComponent(file)}`)),
-  saveScenario: (name, body) => (kind === "browser" ? B().saveScenario(name, body) : call("POST", `/api/scenarios/user/${encodeURIComponent(name)}`, body)),
   startJob: (k, req) => call("POST", `/api/jobs/${k}`, req),
   job: (id) => call("GET", `/api/jobs/${id}`),
   cancelJob: (id) => call("POST", `/api/jobs/${id}/cancel`),
